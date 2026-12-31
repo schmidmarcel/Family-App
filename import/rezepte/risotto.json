@@ -1,0 +1,14 @@
+{
+  "title": "Risotto",
+  "category": "Hauptgericht",
+  "servings": 4,
+  "ingredients": ["300 g Risottoreis", "1 kleine Zwiebel", "6 dl Gemüsebouillon", "1 dl Weisswein", "400 g Karotten", "1 Peperoni", "150 g Erbsen", "50 g Sprinz, gerieben", "Salz, Pfeffer"],
+  "steps": [
+    "Karotten und Peperoni würfeln, Zwiebel fein hacken.",
+    "Zwiebel, Karotten, Peperoni, Reis, Bouillon und Wein in einer Porzellanschüssel mischen.",
+    "Auf Einschub 2 in den kalten Dampfgarer stellen und bei 100 °C (Dampf) 40 Minuten garen.",
+    "10 Minuten vor Schluss die Erbsen unterrühren.",
+    "Sprinz daruntermischen, mit Salz und Pfeffer abschmecken."
+  ],
+  "source": "https://www.steamhaus.ch/2017/03/29/karotten-risotto/"
+}

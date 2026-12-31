@@ -30,6 +30,25 @@ function add_interval(string $from, int $n, string $unit): string {
     return $first->setDate((int)$first->format('Y'), (int)$first->format('n'), $day)->format('Y-m-d');
 }
 
+// Skaliert die Menge am Zeilenanfang ("300 g", "1,5 l", "1/2", "½", "2-3"). Zeilen ohne Zahl bleiben gleich.
+function scale_line(string $line, float $factor): string {
+    if (abs($factor - 1) < 0.001) return $line;
+    $num = '(?:\d+\s+\d+/\d+|\d+/\d+|\d+\s*[½¼¾]|[½¼¾]|\d+(?:[.,]\d+)?)';
+    if (!preg_match("~^($num)(\s*[-–]\s*($num))?(.*)$~u", $line, $m)) return $line;
+    $value = function (string $s) use ($factor): string {
+        $sum = 0.0;
+        preg_match_all('~(\d+)/(\d+)|[½¼¾]|\d+(?:[.,]\d+)?~u', $s, $parts, PREG_SET_ORDER);
+        foreach ($parts as $p) {
+            if (!empty($p[2])) $sum += $p[1] / $p[2];
+            else $sum += ['½' => .5, '¼' => .25, '¾' => .75][$p[0]] ?? (float)str_replace(',', '.', $p[0]);
+        }
+        $v = $sum * $factor;
+        $v = $v >= 20 ? round($v) : round($v, 2);
+        return rtrim(rtrim(number_format($v, 2, '.', ''), '0'), '.');
+    };
+    return $value($m[1]) . ($m[3] !== '' ? '–' . $value($m[3]) : '') . $m[4];
+}
+
 function layout(string $title, string $body): void {
     $u = user(); $m = flash(); $p = $_GET['p'] ?? 'unterhalt';
     echo '<!doctype html><html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'

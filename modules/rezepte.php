@@ -61,8 +61,17 @@ function find_recipe(): array {
 function page_rezepte_view(): void {
     $r = find_recipe();
     $h = $r['image'] ? '<img alt="" src="' . url('rezepte_bild', ['id' => $r['id']]) . '">' : '';
-    $h .= '<p><small>' . e($r['category']) . ($r['servings'] ? ' · ' . (int)$r['servings'] . ' Portionen' : '') . '</small></p><h2>Zutaten</h2><ul>';
-    foreach (array_filter(array_map('trim', explode("\n", $r['ingredients']))) as $line) $h .= '<li>' . e($line) . '</li>';
+    $h .= '<p><small>' . e($r['category']) . '</small></p>';
+    $factor = 1.0;
+    if ($r['servings']) {
+        $n = (int)($_GET['n'] ?? 0);
+        if ($n < 1 || $n > 100) $n = (int)$r['servings'];
+        $factor = $n / (int)$r['servings'];
+        $h .= '<form method="get"><input type="hidden" name="p" value="rezepte_view"><input type="hidden" name="id" value="' . (int)$r['id'] . '">'
+            . '<label>Portionen<input type="number" name="n" min="1" max="100" value="' . $n . '"></label><button class="secondary">Umrechnen</button></form>';
+    }
+    $h .= '<h2>Zutaten</h2><ul>';
+    foreach (array_filter(array_map('trim', explode("\n", $r['ingredients']))) as $line) $h .= '<li>' . e(scale_line($line, $factor)) . '</li>';
     $h .= '</ul><h2>Zubereitung</h2><p class="pre">' . e($r['steps']) . '</p>';
     if ($r['source']) $h .= '<p><small>Quelle: ' . (preg_match('~^https?://~i', $r['source']) ? '<a rel="noopener noreferrer" target="_blank" href="' . e($r['source']) . '">' . e($r['source']) . '</a>' : e($r['source'])) . '</small></p>';
     $h .= '<a class="button" href="' . url('rezepte_edit', ['id' => $r['id']]) . '">Bearbeiten</a>';
