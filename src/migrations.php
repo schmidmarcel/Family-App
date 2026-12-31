@@ -1,0 +1,45 @@
+<?php
+return [
+1 => [
+"CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  is_admin TINYINT(1) NOT NULL DEFAULT 0,
+  failed_logins INT NOT NULL DEFAULT 0,
+  locked_until DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+"CREATE TABLE IF NOT EXISTS tasks (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(150) NOT NULL,
+  notes TEXT NULL,
+  interval_value INT NOT NULL,
+  interval_unit ENUM('day','week','month','year') NOT NULL,
+  next_due DATE NOT NULL,
+  assigned_to INT NULL,
+  last_reminded DATE NULL,
+  FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+"CREATE TABLE IF NOT EXISTS task_log (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  task_id INT NOT NULL,
+  user_id INT NULL,
+  done_on DATE NOT NULL,
+  FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+"CREATE TABLE IF NOT EXISTS recipes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(150) NOT NULL,
+  category VARCHAR(60) NOT NULL DEFAULT '',
+  servings INT NULL,
+  ingredients TEXT NOT NULL,
+  steps TEXT NOT NULL,
+  source VARCHAR(255) NOT NULL DEFAULT '',
+  image VARCHAR(80) NULL,
+  created_by INT NULL,
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+],
+];
