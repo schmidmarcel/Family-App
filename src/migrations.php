@@ -42,4 +42,9 @@ return [
   FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 ],
+2 => [
+"CREATE TABLE IF NOT EXISTS recipe_imports (
+  file VARCHAR(150) PRIMARY KEY
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+],
 ];

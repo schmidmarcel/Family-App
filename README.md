@@ -19,3 +19,8 @@ Private Familien-Webapp (PHP 8.1+, MariaDB). Module: Unterhalt, Rezepte.
 
 ## Backup
 Datenbank und `storage/uploads/` sichern. Beides liegt nicht im Git.
+
+## Rezepte importieren
+Eine Datei pro Rezept: `import/rezepte/<name>.json` mit `title`, `category`, `servings`,
+`ingredients` (Liste), `steps` (Liste), `source`. Wird beim Öffnen der Rezeptliste einmalig
+übernommen. Spätere Änderungen an der Datei werden ignoriert, bearbeiten in der App.

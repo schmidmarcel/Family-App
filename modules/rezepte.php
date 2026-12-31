@@ -3,7 +3,35 @@ declare(strict_types=1);
 
 const UPLOADS = ROOT . '/storage/uploads';
 
+// Neue Dateien aus import/rezepte/*.json genau einmal übernehmen. Gelöschte Rezepte kommen nicht zurück.
+function import_recipes(): void {
+    $done = array_flip(q('SELECT file FROM recipe_imports')->fetchAll(PDO::FETCH_COLUMN));
+    foreach (glob(ROOT . '/import/rezepte/*.json') ?: [] as $path) {
+        $file = basename($path);
+        if (isset($done[$file])) continue;
+        $r = json_decode((string)file_get_contents($path), true);
+        if (!is_array($r) || empty($r['title'])) { error_log("Rezept-Import ungültig: $file"); continue; }
+        try {
+            db()->beginTransaction();
+            q('INSERT INTO recipe_imports (file) VALUES (?)', [$file]);
+            q('INSERT INTO recipes (title,category,servings,ingredients,steps,source) VALUES (?,?,?,?,?,?)', [
+                mb_substr((string)$r['title'], 0, 150),
+                mb_substr((string)($r['category'] ?? ''), 0, 60),
+                isset($r['servings']) ? (int)$r['servings'] : null,
+                implode("\n", (array)($r['ingredients'] ?? [])),
+                implode("\n\n", (array)($r['steps'] ?? [])),
+                mb_substr((string)($r['source'] ?? ''), 0, 255),
+            ]);
+            db()->commit();
+        } catch (PDOException $ex) {
+            if (db()->inTransaction()) db()->rollBack();
+            error_log("Rezept-Import fehlgeschlagen: $file: " . $ex->getMessage());
+        }
+    }
+}
+
 function page_rezepte(): void {
+    import_recipes();
     $s = is_string($_GET['s'] ?? null) ? trim($_GET['s']) : '';
     $c = is_string($_GET['c'] ?? null) ? $_GET['c'] : '';
     $where = []; $args = [];
